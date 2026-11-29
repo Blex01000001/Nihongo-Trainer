@@ -4,9 +4,91 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <title>假名練習</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
 </head>
 <body>
-  <div id="app"></div>
-  <script type="module" src="/src/main.ts"></script>
+<main>
+  <div class="top"><h1>假名練習</h1><span class="muted" id="poolInfo"></span></div>
+
+  <fieldset>
+    <legend>模式</legend>
+    <div class="chips" id="modes">
+      <label><input type="radio" name="mode" value="kana" checked><span>單個假名</span></label>
+      <label><input type="radio" name="mode" value="word"><span>單詞</span></label>
+    </div>
+  </fieldset>
+
+  <fieldset id="wordOpts">
+    <legend>單詞題目</legend>
+    <div class="chips">
+      <label><input type="radio" name="wshow" value="kana" checked><span>顯示假名</span></label>
+      <label><input type="radio" name="wshow" value="kanji"><span>顯示漢字</span></label>
+      <label><input type="checkbox" id="showZh" checked><span>中文提示</span></label>
+    </div>
+  </fieldset>
+
+  <fieldset id="scriptOpts">
+    <legend>文字</legend>
+    <div class="chips" id="scripts">
+      <label><input type="radio" name="script" value="hira"><span>平假名</span></label>
+      <label><input type="radio" name="script" value="kata"><span>片假名</span></label>
+      <label><input type="radio" name="script" value="both" checked><span>混合</span></label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>範圍</legend>
+    <div class="chips" id="groups">
+      <label><input type="checkbox" value="basic" checked><span>清音</span></label>
+      <label><input type="checkbox" value="dakuten"><span>濁音・半濁音</span></label>
+      <label><input type="checkbox" value="yoon"><span>拗音</span></label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>答對後停頓</legend>
+    <div class="chips" id="pauses">
+      <label><input type="radio" name="pause" value="0"><span>不停頓</span></label>
+      <label><input type="radio" name="pause" value="300"><span>0.3 秒</span></label>
+      <label><input type="radio" name="pause" value="650"><span>0.65 秒</span></label>
+      <label><input type="radio" name="pause" value="1000"><span>1 秒</span></label>
+      <label><input type="radio" name="pause" value="1500"><span>1.5 秒</span></label>
+      <label><input type="radio" name="pause" value="2500"><span>2.5 秒</span></label>
+      <label><input type="radio" name="pause" value="-1"><span>按任意鍵</span></label>
+    </div>
+  </fieldset>
+
+  <section class="card" id="card" aria-live="polite">
+    <div class="tag" id="tag"></div>
+    <div class="kana" id="kana" lang="ja"></div>
+    <div class="meaning" id="meaning"></div>
+    <div class="answer" id="answer"></div>
+  </section>
+
+  <form id="form" autocomplete="off">
+    <input type="text" id="input" inputmode="latin" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="輸入羅馬拼音，打對自動下一題" aria-label="羅馬拼音">
+    <button class="primary" type="submit" id="submitBtn">確認</button>
+    <button type="button" id="skipBtn">不會</button>
+  </form>
+
+  <div class="stats">
+    <div class="stat"><b id="sStreak">0</b><span>連續答對</span></div>
+    <div class="stat"><b id="sBest">0</b><span>最高連續</span></div>
+    <div class="stat"><b id="sAcc">-</b><span>本次正確率</span></div>
+    <div class="stat"><b id="sCount">0</b><span>本次題數</span></div>
+  </div>
+
+  <section>
+    <div class="row2">
+      <h2 style="font-size:1rem;margin:0">常錯的字</h2>
+      <button class="link" id="resetBtn" type="button">清除紀錄</button>
+    </div>
+    <p class="muted" id="weakEmpty" style="margin:8px 0 0">答錯的字會出現在這裡，也會更常出現在題目中。</p>
+    <div class="weak" id="weak"></div>
+  </section>
+</main>
+<script type="module" src="/src/main.ts"></script>
 </body>
 </html>
