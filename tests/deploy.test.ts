@@ -66,3 +66,24 @@ describe('部署設定一致性', () => {
     expect(read('.gitignore')).toMatch(/^\.env$/m);
   });
 });
+
+describe('瀏覽器分頁圖示', () => {
+  const html = read('index.html');
+  it('index.html 引用的圖示檔都存在於 public/', () => {
+    const hrefs = [...html.matchAll(/<link rel="(?:icon|apple-touch-icon)"[^>]*href="\/([^"]+)"/g)].map((m) => m[1]!);
+    expect(hrefs.sort()).toEqual(['apple-touch-icon.png', 'favicon.ico', 'favicon.svg']);
+    for (const h of hrefs) expect(fs.existsSync(`public/${h}`), `public/${h} 不存在`).toBe(true);
+  });
+  it('PNG 與 ICO 檔案格式正確、apple-touch-icon 為 180×180', () => {
+    const png = fs.readFileSync('public/apple-touch-icon.png');
+    expect(png.subarray(1, 4).toString()).toBe('PNG');
+    expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([180, 180]);
+    const ico = fs.readFileSync('public/favicon.ico');
+    expect([ico.readUInt16LE(0), ico.readUInt16LE(2), ico.readUInt16LE(4)]).toEqual([0, 1, 3]); // 保留、ICO、3 個尺寸
+  });
+  it('SVG 圖示不含外部字型依賴（字形已轉成路徑）', () => {
+    const svg = read('public/favicon.svg');
+    expect(svg).toContain('<path');
+    expect(svg).not.toMatch(/<text|font-family/);
+  });
+});
