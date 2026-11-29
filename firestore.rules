@@ -1,0 +1,65 @@
+rules_version = '2';
+
+// 只有登入者能讀寫自己 uid 底下的資料；其餘一律拒絕。
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+    function nonNegInt(v) {
+      return v is int && v >= 0;
+    }
+
+    function validSettings(d) {
+      return d.keys().hasOnly(['mode', 'script', 'groups', 'pause', 'wshow', 'showZh', 'updatedAt'])
+        && (!('mode' in d) || d.mode in ['kana', 'word'])
+        && (!('script' in d) || d.script in ['hira', 'kata', 'both'])
+        && (!('groups' in d) || (d.groups is list && d.groups.size() <= 3))
+        && (!('pause' in d) || d.pause in [0, 300, 650, 1000, 1500, 2500, -1])
+        && (!('wshow' in d) || d.wshow in ['kana', 'kanji'])
+        && (!('showZh' in d) || d.showZh is bool);
+    }
+    function validBest(d) {
+      return d.keys().hasOnly(['byDevice'])
+        && d.byDevice is map
+        && d.byDevice.size() <= 50;
+    }
+    function validStat(d) {
+      return d.keys().hasOnly(['right', 'wrong', 'updatedAt'])
+        && (!('right' in d) || nonNegInt(d.right))
+        && (!('wrong' in d) || nonNegInt(d.wrong));
+    }
+    function validWord(d) {
+      return d.keys().hasOnly(['kana', 'kanji', 'zh', 'script', 'createdAt', 'updatedAt'])
+        && d.kana is string && d.kana.size() >= 1 && d.kana.size() <= 30
+        && (d.kanji == null || (d.kanji is string && d.kanji.size() >= 1 && d.kanji.size() <= 30))
+        && d.zh is string && d.zh.size() >= 1 && d.zh.size() <= 60
+        && d.script in ['hira', 'kata'];
+    }
+
+    match /users/{uid} {
+      match /settings/main {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && validSettings(request.resource.data);
+      }
+      match /settings/best {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && validBest(request.resource.data);
+      }
+      match /stats/{key} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && key.size() <= 100 && validStat(request.resource.data);
+      }
+      match /words/{id} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && validWord(request.resource.data);
+      }
+      // 本機暫存合併上傳的防重複標記：只能新建，不能改、不能刪
+      match /imports/{id} {
+        allow read: if isOwner(uid);
+        allow create: if isOwner(uid) && request.resource.data.keys().hasOnly(['at', 'count']);
+      }
+    }
+  }
+}

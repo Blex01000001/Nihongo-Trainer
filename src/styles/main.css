@@ -56,3 +56,13 @@ button.primary{background:var(--accent);color:var(--accent-fg);border-color:var(
 @media (prefers-reduced-motion:no-preference){.card{transition:background .15s}}
 
 [hidden]{display:none!important}
+
+/* ── 新增（legacy 沒有）：標題列登入區與同步提示 ── */
+.top-right{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;justify-content:flex-end;min-width:0}
+.auth{display:flex;align-items:center;gap:8px;min-width:0}
+.auth button{padding:4px 12px;font-size:.85rem}
+.user{display:flex;align-items:center;gap:8px;min-width:0}
+.avatar{width:24px;height:24px;border-radius:50%;flex:none}
+.user-name{font-size:.85rem;color:var(--muted);max-width:7em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sync-msg{margin:0;font-size:.85rem}
+.sync-msg.error{color:var(--bad)}

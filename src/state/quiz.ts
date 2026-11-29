@@ -55,11 +55,15 @@ export class Quiz {
   private result: 'good' | 'bad' | null = null;
   private answer = '';
   private cancelTimer: (() => void) | null = null;
+  private repo: Repository;
+  /** 已作答次數；Session 用來判斷重新載入期間有沒有新作答 */
+  answered = 0;
   private listeners = new Set<() => void>();
   private rng: () => number;
   private schedule: (fn: () => void, ms: number) => () => void;
 
   constructor(private deps: QuizDeps) {
+    this.repo = deps.repo;
     this.settings = { ...deps.data.settings, groups: [...deps.data.settings.groups] };
     this.stats = structuredClone(deps.data.stats);
     this.best = deps.data.best;
@@ -131,21 +135,44 @@ export class Quiz {
     this.emit();
   }
 
+  /** 換資料層（登入／登出）：套用新的設定、統計、最高連續並換題；本次連續與題數保留 */
+  attach(repo: Repository, data: UserData): void {
+    this.repo = repo;
+    this.settings = { ...data.settings, groups: [...data.settings.groups] };
+    this.stats = structuredClone(data.stats);
+    this.best = data.best;
+    this.next();
+  }
+
+  /**
+   * 套用重新載入的雲端資料（回到頁面時）。統計與最高連續一律更新；
+   * 設定有變才套用並換題，沒變就不打斷目前的題目。
+   */
+  applyRemote(data: UserData): void {
+    this.stats = structuredClone(data.stats);
+    this.best = Math.max(this.best, data.best);
+    if (JSON.stringify(data.settings) !== JSON.stringify(this.settings)) {
+      this.settings = { ...data.settings, groups: [...data.settings.groups] };
+      this.next();
+    } else this.emit();
+  }
+
   /** 設定變更：寫入資料層、重算題目池並換題 */
   updateSettings(patch: Partial<Settings>): void {
     this.settings = { ...this.settings, ...patch };
-    this.persist(this.deps.repo.saveSettings(patch));
+    this.persist(this.repo.saveSettings(patch));
     this.next();
   }
   /** 只改設定、不換題（停頓、中文提示） */
   updateSettingsQuiet(patch: Partial<Settings>): void {
     this.settings = { ...this.settings, ...patch };
-    this.persist(this.deps.repo.saveSettings(patch));
+    this.persist(this.repo.saveSettings(patch));
     this.emit();
   }
 
   private record(ok: boolean): void {
     const q = this.cur!;
+    this.answered++;
     const st = this.stats[q.key] ?? { right: 0, wrong: 0 };
     this.stats[q.key] = ok ? { ...st, right: st.right + 1 } : { ...st, wrong: st.wrong + 1 };
     this.total++;
@@ -154,10 +181,10 @@ export class Quiz {
       this.streak++;
       if (this.streak > this.best) {
         this.best = this.streak;
-        this.persist(this.deps.repo.reportBest(this.best));
+        this.persist(this.repo.reportBest(this.best));
       }
     } else this.streak = 0;
-    this.persist(this.deps.repo.recordAnswer(q.key, ok));
+    this.persist(this.repo.recordAnswer(q.key, ok));
   }
 
   private reveal(ok: boolean): void {
@@ -218,7 +245,7 @@ export class Quiz {
     this.stats = {};
     this.best = 0;
     this.streak = this.total = this.right = 0;
-    this.persist(this.deps.repo.clearStats());
+    this.persist(this.repo.clearStats());
     this.emit();
   }
 }

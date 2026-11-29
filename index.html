@@ -10,7 +10,20 @@
 </head>
 <body>
 <main>
-  <div class="top"><h1>假名練習</h1><span class="muted" id="poolInfo"></span></div>
+  <div class="top"><h1>假名練習</h1>
+    <div class="top-right">
+      <span class="muted" id="poolInfo"></span>
+      <div class="auth" id="auth" hidden>
+        <button type="button" id="signInBtn">登入</button>
+        <span id="userBox" class="user" hidden>
+          <img id="avatar" class="avatar" alt="" width="24" height="24" referrerpolicy="no-referrer" hidden>
+          <span id="userName" class="user-name"></span>
+          <button type="button" id="signOutBtn">登出</button>
+        </span>
+      </div>
+    </div>
+  </div>
+  <p class="muted sync-msg" id="syncMsg" role="status" hidden></p>
 
   <fieldset>
     <legend>模式</legend>
