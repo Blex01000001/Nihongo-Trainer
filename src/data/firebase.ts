@@ -36,8 +36,8 @@ export function getFirebase(): FirebaseHandles | null {
     const db = initializeFirestore(app, {
       localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }),
     });
-    // 本機端對端測試用：VITE_FIREBASE_EMULATOR=true 時連到 Firebase Emulator（正式建置不設定）
-    if (env.VITE_FIREBASE_EMULATOR === 'true') {
+    // 本機端對端測試用：建置時設 VITE_FIREBASE_EMULATOR=true 才會包含這段（正式建置會被移除）
+    if (__USE_EMULATOR__) {
       connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true });
       connectFirestoreEmulator(db, '127.0.0.1', 8080);
       // 端對端測試用：不經彈窗，直接用 Emulator 的模擬 Google 憑證登入

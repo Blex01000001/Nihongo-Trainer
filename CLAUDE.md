@@ -54,6 +54,11 @@ Firebase Auth（Google）+ Firestore 同步，部署在 GitHub Pages。
 - 匯入：單詞依內容去重，統計累加；同一個 `backupId` 只生效一次（Firestore 用 `imports/bk-…` 標記）
 - 「我的單詞」「備份」區在 `data-no-quiz-keys` 範圍內操作，不可被練習的鍵盤處理搶走
 
+## 部署
+- `.github/workflows/deploy.yml`：push 到 main 才發佈；PR 只測試建置。發佈前 `build`（測試＋建置）與 `rules`（Emulator 規則測試）都要通過
+- 新增或刪除 Firebase 環境變數時，同步改：`.env.example`、`src/data/firebase.ts`、工作流程、README 的 Secrets 清單（`tests/deploy.test.ts` 會檢查一致性）
+- `VITE_FIREBASE_EMULATOR` 只用於本機端對端測試，部署時不可設定；正式建置不得含 `__e2eSignIn`（工作流程有檢查）
+
 ## 驗證方式
 - 純函式變更：補或更新 Vitest
 - UI 變更：用 Playwright 在 375px 與桌面寬度截圖檢查，淺深色各一次
