@@ -1,8 +1,8 @@
 import type * as FS from 'firebase/firestore';
 import { bestOfDevices } from '../core/stats';
-import type { MergePlan } from '../core/merge';
+import { planMerge, type MergePlan } from '../core/merge';
 import { sanitizeSettings } from '../core/settings';
-import type { Settings, StatsMap } from '../core/types';
+import type { CustomWord, Settings, StatsMap } from '../core/types';
 import type { Repository, UserData } from './repository';
 
 /** 用到的 Firestore 函式；正式用 firebase/firestore，測試可注入假的 */
@@ -23,6 +23,7 @@ const hasCode = (e: unknown, code: string) => (e as { code?: string } | null)?.c
  *  imports/{mergeId-n}    本機暫存合併上傳的防重複標記（規則只允許新建）
  */
 export class FirebaseRepository implements Repository {
+  readonly supportsWords = true;
   private myBest = 0;
 
   constructor(
@@ -93,6 +94,49 @@ export class FirebaseRepository implements Repository {
     batch.delete(this.doc('settings', 'best'));
     await batch.commit();
     this.myBest = 0;
+  }
+
+  async listWords(): Promise<CustomWord[]> {
+    const snap = await this.api.getDocs(this.api.collection(this.db, 'users', this.uid, 'words'));
+    const rows: { w: CustomWord; t: number }[] = [];
+    snap.docs.forEach((d) => {
+      const v = d.data() as Record<string, unknown>;
+      if (typeof v.kana !== 'string' || typeof v.zh !== 'string' || (v.script !== 'hira' && v.script !== 'kata')) return;
+      if (v.kanji !== null && v.kanji !== undefined && typeof v.kanji !== 'string') return;
+      const ts = v.createdAt as { toMillis?: () => number } | null | undefined;
+      // 還在等伺服器時間戳的（剛新增、尚未同步）視為最新
+      const t = typeof ts?.toMillis === 'function' ? ts.toMillis() : Number.MAX_SAFE_INTEGER;
+      rows.push({ w: { id: d.id, kana: v.kana, kanji: (v.kanji as string | null | undefined) ?? null, zh: v.zh, script: v.script }, t });
+    });
+    return rows.sort((a, b) => b.t - a.t || a.w.kana.localeCompare(b.w.kana)).map((r) => r.w);
+  }
+
+  async saveWord(word: CustomWord, isNew: boolean): Promise<void> {
+    await this.api.setDoc(
+      this.doc('words', word.id),
+      {
+        kana: word.kana,
+        kanji: word.kanji,
+        zh: word.zh,
+        script: word.script,
+        updatedAt: this.api.serverTimestamp(),
+        ...(isNew ? { createdAt: this.api.serverTimestamp() } : {}),
+      },
+      { merge: true },
+    );
+  }
+
+  async deleteWord(id: string): Promise<void> {
+    const batch = this.api.writeBatch(this.db);
+    batch.delete(this.doc('words', id));
+    batch.delete(this.doc('stats', 'c:' + id));
+    batch.delete(this.doc('stats', 'ck:' + id));
+    await batch.commit();
+  }
+
+  async importStats(backupId: string, stats: StatsMap, best: number): Promise<'applied' | 'already-applied'> {
+    // 沿用「合併上傳」的機制：分段 batch + 只能新建的標記文件，重複匯入同一份備份不會重複累加
+    return this.applyMerge(planMerge('bk-' + backupId, { stats, best, settings: {} }, false));
   }
 
   /** 這份本機暫存是否已經上傳過（標記文件存在，包含離線排隊中的寫入） */

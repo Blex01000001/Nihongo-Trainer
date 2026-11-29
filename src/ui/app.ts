@@ -109,6 +109,8 @@ export function mountApp(quiz: Quiz): void {
   $('skipBtn').addEventListener('click', () => quiz.skip());
   $('resetBtn').addEventListener('click', () => quiz.resetStats());
   document.addEventListener('keydown', (e) => {
+    // 我的單詞、備份區的操作（輸入、Enter 送出）不屬於練習，不可被「按任意鍵繼續」吃掉
+    if ((e.target as HTMLElement | null)?.closest?.('[data-no-quiz-keys]')) return;
     if (quiz.handleKey(e.key, { repeat: e.repeat, ctrl: e.ctrlKey, meta: e.metaKey, alt: e.altKey })) {
       e.preventDefault();
     }

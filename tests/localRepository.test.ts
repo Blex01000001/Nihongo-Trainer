@@ -54,6 +54,33 @@ describe('LocalRepository', () => {
   });
 });
 
+describe('LocalRepository：單詞與匯入', () => {
+  it('不支援自訂單詞：列表為空，寫入丟出明確錯誤', async () => {
+    const r = new LocalRepository(new MemoryStorage());
+    expect(r.supportsWords).toBe(false);
+    expect(await r.listWords()).toEqual([]);
+    await expect(r.saveWord()).rejects.toThrow('登入後');
+    await expect(r.deleteWord()).rejects.toThrow('登入後');
+  });
+  it('importStats 累加、取最大最高連續；同一個 backupId 只生效一次（重新載入後仍記得）', async () => {
+    const st = new MemoryStorage();
+    const r = new LocalRepository(st);
+    await r.recordAnswer('a', true);
+    expect(await r.importStats('B1', { a: { right: 2, wrong: 1 }, b: { right: 0, wrong: 3 } }, 5)).toBe('applied');
+    const r2 = new LocalRepository(st);
+    expect(await r2.importStats('B1', { a: { right: 2, wrong: 1 } }, 9)).toBe('already-applied');
+    const d = await r2.load();
+    expect(d.stats).toEqual({ a: { right: 3, wrong: 1 }, b: { right: 0, wrong: 3 } });
+    expect(d.best).toBe(5);
+  });
+  it('已匯入代號清單有上限，不會無限成長', async () => {
+    const r = new LocalRepository(new MemoryStorage());
+    for (let i = 0; i < 60; i++) await r.importStats('B' + i, {}, 0);
+    expect(await r.importStats('B59', {}, 0)).toBe('already-applied');
+    expect(await r.importStats('B0', {}, 0)).toBe('applied'); // 最舊的已被擠掉
+  });
+});
+
 describe('sanitizeSettings', () => {
   it('不合法的值換成預設', () => {
     const s = sanitizeSettings({ mode: 'x', script: 5, groups: ['yoon', 'bad'], pause: 777, wshow: null, showZh: 'no' });

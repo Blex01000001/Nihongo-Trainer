@@ -47,6 +47,13 @@ Firebase Auth（Google）+ Firestore 同步，部署在 GitHub Pages。
 - Firebase 設定只從 `import.meta.env.VITE_*` 讀取，不寫死；改動後同步更新 `.env.example`
 - Firestore 規則：只允許登入者存取自己 uid 底下；改資料結構要同步改 `firestore.rules` 與測試
 
+## 自訂單詞與備份
+- 自訂單詞只存在 Firestore（登入後才能用）；內建單詞假名不可重複新增
+- 驗證集中在 `src/core/customWord.ts`：假名只能全平假名或全片假名、不含「っ」「ー」等不支援字元；漢字不限制
+- 備份格式見 `src/core/backup.ts`（`version` 欄位）；改格式要升版本並保留舊版讀取
+- 匯入：單詞依內容去重，統計累加；同一個 `backupId` 只生效一次（Firestore 用 `imports/bk-…` 標記）
+- 「我的單詞」「備份」區在 `data-no-quiz-keys` 範圍內操作，不可被練習的鍵盤處理搶走
+
 ## 驗證方式
 - 純函式變更：補或更新 Vitest
 - UI 變更：用 Playwright 在 375px 與桌面寬度截圖檢查，淺深色各一次

@@ -101,6 +101,39 @@
     <p class="muted" id="weakEmpty" style="margin:8px 0 0">答錯的字會出現在這裡，也會更常出現在題目中。</p>
     <div class="weak" id="weak"></div>
   </section>
+
+  <section id="myWords" hidden>
+    <div class="row2">
+      <h2 class="sec-title">我的單詞</h2>
+      <span class="muted" id="myWordsCount"></span>
+    </div>
+    <p class="muted" id="myWordsHint" style="margin:8px 0 0">登入後可新增自己的單詞，會同步到所有裝置，並和內建單詞一起出題。</p>
+    <form id="wordForm" class="word-form" autocomplete="off" data-no-quiz-keys hidden>
+      <div class="wf-fields">
+        <label><span class="muted">假名</span><input type="text" id="wKana" lang="ja" maxlength="40" placeholder="例如 ねこ" autocapitalize="none" autocorrect="off" spellcheck="false"></label>
+        <label><span class="muted">漢字（選填）</span><input type="text" id="wKanji" lang="ja" maxlength="40" placeholder="例如 猫" autocapitalize="none" autocorrect="off" spellcheck="false"></label>
+        <label><span class="muted">中文</span><input type="text" id="wZh" lang="zh-Hant" maxlength="70" placeholder="例如 貓" autocapitalize="none" autocorrect="off" spellcheck="false"></label>
+      </div>
+      <ul class="word-msg" id="wordMsg" role="alert" hidden></ul>
+      <div class="wf-actions">
+        <button class="primary" type="submit" id="wordSubmit">新增</button>
+        <button type="button" id="wordCancel" hidden>取消編輯</button>
+      </div>
+    </form>
+    <ul class="word-list" id="wordList" data-no-quiz-keys></ul>
+  </section>
+
+  <section id="backup">
+    <h2 class="sec-title">備份</h2>
+    <p class="muted" style="margin:8px 0 0">匯出自訂單詞與練習統計。匯入時統計會累加，單詞依內容去重。</p>
+    <div class="backup-actions">
+      <button type="button" id="exportBtn">匯出 JSON</button>
+      <button type="button" id="importBtn">匯入 JSON</button>
+      <input type="file" id="importFile" accept="application/json,.json" hidden>
+    </div>
+    <div class="import-preview" id="importPreview" data-no-quiz-keys hidden></div>
+    <p class="muted backup-msg" id="backupMsg" role="status" hidden></p>
+  </section>
 </main>
 <script type="module" src="/src/main.ts"></script>
 </body>

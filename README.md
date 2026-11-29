@@ -10,7 +10,7 @@ npm test         # 單元測試
 npm run test:rules   # Firestore 規則測試（Firestore Emulator，需要 Java）
 ```
 
-進度：階段 1（骨架、資料 JSON、純函式）、階段 2（版面與練習）、階段 3（Firebase 登入與 Firestore 同步）完成。
+進度：階段 1～4 完成（骨架與純函式、版面與練習、Firebase 登入與同步、我的單詞與備份）。
 
 ## 設定 Firebase
 

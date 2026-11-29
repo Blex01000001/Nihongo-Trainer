@@ -149,3 +149,71 @@ describe('本機暫存合併上傳（applyMerge）', () => {
     expect(Object.values(stats).every((s) => s.right === 1)).toBe(true); // 沒有任何一題被加兩次
   });
 });
+
+describe('自訂單詞與匯入統計', () => {
+  const w = (id: string, kana: string, kanji: string | null = null) => ({ id, kana, kanji, zh: '意', script: 'hira' as const });
+
+  it('新增、列出、編輯（建立時間只在新增時寫）', async () => {
+    const fs = new FakeFirestore();
+    const r = repo(fs);
+    expect(r.supportsWords).toBe(true);
+    await r.saveWord(w('a', 'さる', '猿'), true);
+    await r.saveWord(w('b', 'かめ'), true);
+    expect(fs.docs.get('users/u1/words/a')).toMatchObject({ kana: 'さる', kanji: '猿', zh: '意', script: 'hira', createdAt: 'ts' });
+    await r.saveWord({ ...w('a', 'さる', '猿'), zh: '猴' }, false);
+    const row = fs.docs.get('users/u1/words/a')!;
+    expect(row.zh).toBe('猴');
+    expect(row.createdAt).toBe('ts');
+    const list = await r.listWords();
+    expect(list.map((x) => x.id).sort()).toEqual(['a', 'b']);
+    expect(list.find((x) => x.id === 'b')!.kanji).toBeNull();
+  });
+  it('漢字改回空白：存成 null（merge 也要覆蓋舊值）', async () => {
+    const fs = new FakeFirestore();
+    const r = repo(fs);
+    await r.saveWord(w('a', 'さる', '猿'), true);
+    await r.saveWord(w('a', 'さる', null), false);
+    expect(fs.docs.get('users/u1/words/a')!.kanji).toBeNull();
+  });
+  it('刪除單詞：連它的兩種統計一起刪，不影響別的', async () => {
+    const fs = new FakeFirestore();
+    const r = repo(fs);
+    await r.saveWord(w('a', 'さる'), true);
+    await r.saveWord(w('b', 'かめ'), true);
+    for (const k of ['c:a', 'ck:a', 'c:b', 'hiraあ']) await r.recordAnswer(k, true);
+    await r.deleteWord('a');
+    expect([...fs.docs.keys()].filter((k) => k.includes('/words/') || k.includes('/stats/')).sort()).toEqual([
+      'users/u1/stats/c:b', 'users/u1/stats/hiraあ', 'users/u1/words/b',
+    ]);
+  });
+  it('列表忽略格式不對的文件，不會讓載入失敗', async () => {
+    const fs = new FakeFirestore();
+    fs.docs.set('users/u1/words/bad1', { kana: 5, zh: 'x', script: 'hira' });
+    fs.docs.set('users/u1/words/bad2', { kana: 'ね', zh: 'x', script: 'zz' });
+    fs.docs.set('users/u1/words/ok', { kana: 'ね', zh: 'x', script: 'hira' });
+    expect((await repo(fs).listWords()).map((x) => x.id)).toEqual(['ok']);
+  });
+  it('不同使用者的單詞互不相干', async () => {
+    const fs = new FakeFirestore();
+    await repo(fs, 'u1').saveWord(w('a', 'さる'), true);
+    expect(await repo(fs, 'u2').listWords()).toEqual([]);
+  });
+  it('importStats：累加；同一個 backupId 再匯入 → already-applied，不重複', async () => {
+    const fs = new FakeFirestore();
+    const r = repo(fs);
+    await r.recordAnswer('hiraあ', true);
+    expect(await r.importStats('B1', { hiraあ: { right: 4, wrong: 2 } }, 6)).toBe('applied');
+    expect(await r.importStats('B1', { hiraあ: { right: 4, wrong: 2 } }, 6)).toBe('already-applied');
+    expect((await r.load()).stats.hiraあ).toEqual({ right: 5, wrong: 2 });
+    expect((await r.load()).best).toBe(6);
+    expect(await r.importStats('B2', { hiraあ: { right: 1, wrong: 0 } }, 0)).toBe('applied');
+    expect((await r.load()).stats.hiraあ).toEqual({ right: 6, wrong: 2 });
+  });
+  it('importStats 的標記與「登入合併」的標記分開，不會互相誤判', async () => {
+    const fs = new FakeFirestore();
+    const r = repo(fs);
+    await r.applyMerge(planMerge('same', { stats: { a: { right: 1, wrong: 0 } }, best: 0, settings: {} }, false));
+    expect(await r.importStats('same', { a: { right: 1, wrong: 0 } }, 0)).toBe('applied');
+    expect((await r.load()).stats.a).toEqual({ right: 2, wrong: 0 });
+  });
+});

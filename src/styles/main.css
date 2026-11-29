@@ -66,3 +66,33 @@ button.primary{background:var(--accent);color:var(--accent-fg);border-color:var(
 .user-name{font-size:.85rem;color:var(--muted);max-width:7em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sync-msg{margin:0;font-size:.85rem}
 .sync-msg.error{color:var(--bad)}
+
+/* ── 新增（legacy 沒有）：我的單詞、備份 ── */
+.sec-title{font-size:1rem;margin:0}
+.word-form{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.wf-fields{display:grid;grid-template-columns:1fr;gap:10px}
+.wf-fields label{display:flex;flex-direction:column;gap:4px;min-width:0}
+.wf-fields span{font-size:.8rem}
+.word-form input[type=text]{flex:none;width:100%;font-size:1rem;text-transform:none}
+.wf-actions{display:flex;gap:8px}
+.word-msg{list-style:none;margin:0;padding:8px 12px;border-radius:6px;background:var(--bad-bg);color:var(--bad);font-size:.9rem}
+.word-msg li+li{margin-top:2px}
+.word-list{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.word-item{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid var(--line);border-radius:6px;padding:8px 12px;background:var(--surface)}
+.word-item.editing{border-color:var(--accent)}
+.word-text{min-width:0;overflow-wrap:anywhere}
+.word-kana{font-family:var(--font-kana);font-size:1.1rem}
+.word-kanji{font-family:var(--font-kana);margin-left:8px;color:var(--muted)}
+.word-zh{display:block;color:var(--muted);font-size:.85rem}
+.word-btns{display:flex;gap:6px;flex:none}
+.mini{padding:4px 10px;font-size:.85rem}
+.mini.danger{color:var(--bad);border-color:var(--bad)}
+.backup-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.import-preview{margin-top:12px;border:1px solid var(--line);border-radius:6px;padding:12px;background:var(--surface);display:flex;flex-direction:column;gap:8px;font-size:.9rem}
+.import-preview p{margin:0}
+.import-preview ul{margin:0;padding-left:1.2em}
+.import-preview .warn{color:var(--bad)}
+.backup-msg{margin:12px 0 0;font-size:.9rem}
+.backup-msg.good{color:var(--good)}
+.backup-msg.bad{color:var(--bad)}
+@media (min-width:520px){.wf-fields{grid-template-columns:1fr 1fr 1.4fr}}

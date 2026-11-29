@@ -1,6 +1,6 @@
 import { isCorrect } from '../core/answers';
 import { selectPool, type QuestionBank } from '../core/questions';
-import { questionLabel, weakList, type WeakItem } from '../core/stats';
+import { mergeStats, questionLabel, weakList, type WeakItem } from '../core/stats';
 import type { Question, Settings, StatsMap } from '../core/types';
 import { pickQuestion } from '../core/weighting';
 import type { Repository, UserData } from '../data/repository';
@@ -56,14 +56,16 @@ export class Quiz {
   private answer = '';
   private cancelTimer: (() => void) | null = null;
   private repo: Repository;
+  private bank: QuestionBank;
   /** 已作答次數；Session 用來判斷重新載入期間有沒有新作答 */
   answered = 0;
   private listeners = new Set<() => void>();
   private rng: () => number;
   private schedule: (fn: () => void, ms: number) => () => void;
 
-  constructor(private deps: QuizDeps) {
+  constructor(deps: QuizDeps) {
     this.repo = deps.repo;
+    this.bank = deps.bank;
     this.settings = { ...deps.data.settings, groups: [...deps.data.settings.groups] };
     this.stats = structuredClone(deps.data.stats);
     this.best = deps.data.best;
@@ -85,7 +87,7 @@ export class Quiz {
   }
 
   private pool(): Question[] {
-    return selectPool(this.deps.bank, this.settings);
+    return selectPool(this.bank, this.settings);
   }
 
   view(): QuizView {
@@ -99,9 +101,10 @@ export class Quiz {
     let tag = '這個範圍沒有題目，請換一個範圍或文字';
     if (cur) {
       tag =
-        cur.kind === 'kanji'
+        (cur.kind === 'kanji'
           ? '單詞・漢字'
-          : (cur.kind === 'word' ? '單詞・' : '') + (cur.s === 'hira' ? '平假名' : '片假名');
+          : (cur.kind === 'word' ? '單詞・' : '') + (cur.s === 'hira' ? '平假名' : '片假名')) +
+        (cur.custom ? '・自訂' : '');
     }
     return {
       settings: { ...settings, groups: [...settings.groups] },
@@ -155,6 +158,33 @@ export class Quiz {
       this.settings = { ...data.settings, groups: [...data.settings.groups] };
       this.next();
     } else this.emit();
+  }
+
+  /** 目前的統計與最高連續（匯出備份用）；回傳複本 */
+  snapshot(): { stats: StatsMap; best: number } {
+    return { stats: structuredClone(this.stats), best: this.best };
+  }
+
+  /** 把匯入的統計累加進目前畫面（資料層已另外寫入）；最高連續取較大者 */
+  addStats(stats: StatsMap, best: number): void {
+    this.stats = mergeStats(this.stats, stats);
+    this.best = Math.max(this.best, best);
+    this.emit();
+  }
+
+  /**
+   * 換題庫（自訂單詞新增／編輯／刪除、登入載入）。
+   * 目前的題目若是被改掉或刪掉的自訂單詞就換題；原本沒有題目時重新出題。
+   */
+  setBank(bank: QuestionBank): void {
+    this.bank = bank;
+    const cur = this.cur;
+    if (!cur) return this.next();
+    if (cur.custom) {
+      const q = [...bank.word, ...bank.kanji].find((x) => x.key === cur.key);
+      if (!q || q.show !== cur.show || q.zh !== cur.zh || q.canon !== cur.canon) return this.next();
+    }
+    this.emit();
   }
 
   /** 設定變更：寫入資料層、重算題目池並換題 */
