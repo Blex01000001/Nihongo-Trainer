@@ -5,6 +5,8 @@ export interface UserData {
   stats: StatsMap;
   /** 最高連續（各裝置取最大值後的結果） */
   best: number;
+  /** 雲端已有設定文件（登入合併時，雲端有設定就以雲端為準） */
+  hasSettings?: boolean;
 }
 
 /**

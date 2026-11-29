@@ -3,3 +3,6 @@ dist
 .env
 .env.local
 *.local
+firestore-debug.log
+ui-debug.log
+firebase-debug.log

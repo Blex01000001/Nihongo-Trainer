@@ -6,7 +6,8 @@ Firebase Auth（Google）+ Firestore 同步，部署在 GitHub Pages。
 ## 指令
 - `npm run dev`      本機開發
 - `npm run build`    型別檢查 + 建置
-- `npm test`         Vitest（單次執行）
+- `npm test`         Vitest（單次執行；Firestore 規則測試在沒有 emulator 時會略過）
+- `npm run test:rules`  用 Firestore Emulator 測 `firestore.rules` 與 FirebaseRepository（需要 Java，首次會下載 emulator）
 - 修改後一律先跑 `npm run build && npm test`，全過才算完成
 
 ## 結構
@@ -49,6 +50,7 @@ Firebase Auth（Google）+ Firestore 同步，部署在 GitHub Pages。
 ## 驗證方式
 - 純函式變更：補或更新 Vitest
 - UI 變更：用 Playwright 在 375px 與桌面寬度截圖檢查，淺深色各一次
+- 動到 Firestore 結構、規則或 FirebaseRepository：必須跑 `npm run test:rules`
 - 無法驗證的事（例如需要真實 Firebase 專案）要明講，不可宣稱完成
 
 ## Git 與 PR
