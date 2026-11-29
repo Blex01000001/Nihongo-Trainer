@@ -1,10 +1,33 @@
-import type { Settings, StatsMap } from '../src/core/types';
+import type { CustomWord, Settings, StatsMap } from '../src/core/types';
 import type { Repository, UserData } from '../src/data/repository';
 
 /** 記憶體版 Repository：記錄呼叫，測試用 */
 export class MemoryRepository implements Repository {
   calls: string[] = [];
+  supportsWords = true;
+  words: CustomWord[] = [];
+  imported = new Set<string>();
+  failWords = false;
   constructor(public data: UserData) {}
+  async listWords() { return structuredClone(this.words); }
+  async saveWord(w: CustomWord, isNew: boolean) {
+    this.calls.push(`saveWord:${w.kana}:${isNew}`);
+    if (this.failWords) throw new Error('rules');
+    this.words = [w, ...this.words.filter((x) => x.id !== w.id)];
+  }
+  async deleteWord(id: string) {
+    this.calls.push('deleteWord:' + id);
+    if (this.failWords) throw new Error('rules');
+    this.words = this.words.filter((x) => x.id !== id);
+  }
+  async importStats(id: string, stats: StatsMap, best: number) {
+    this.calls.push('importStats:' + id);
+    if (this.imported.has(id)) return 'already-applied' as const;
+    this.imported.add(id);
+    for (const [k, v] of Object.entries(stats)) { const c = this.data.stats[k] ?? { right: 0, wrong: 0 }; this.data.stats[k] = { right: c.right + v.right, wrong: c.wrong + v.wrong }; }
+    this.data.best = Math.max(this.data.best, best);
+    return 'applied' as const;
+  }
   async load() { return structuredClone(this.data); }
   async saveSettings(p: Partial<Settings>) { this.calls.push('settings:' + JSON.stringify(p)); Object.assign(this.data.settings, p); }
   async recordAnswer(key: string, ok: boolean) {

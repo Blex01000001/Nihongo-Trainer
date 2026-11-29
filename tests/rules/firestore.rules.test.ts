@@ -144,6 +144,32 @@ d('firestore.rules（emulator）', () => {
       expect(d.stats).toEqual({});
       expect(d.best).toBe(0);
     });
+    it('自訂單詞：新增、編輯（含漢字改回 null）、列出、刪除（連同統計）', async () => {
+      const r = repo(me());
+      const w = { id: 'w1', kana: 'さる', kanji: '猿', zh: '猴', script: 'hira' as const };
+      await r.saveWord(w, true);
+      await r.saveWord({ id: 'w2', kana: 'カメ', kanji: null, zh: '烏龜', script: 'kata' }, true);
+      await r.saveWord({ ...w, zh: '猴子', kanji: null }, false);
+      expect((await r.listWords()).map((x) => [x.id, x.zh, x.kanji]).sort()).toEqual([['w1', '猴子', null], ['w2', '烏龜', null]]);
+      await r.recordAnswer('c:w1', true);
+      await r.recordAnswer('ck:w1', false);
+      await r.recordAnswer('c:w2', true);
+      await r.deleteWord('w1');
+      expect((await r.listWords()).map((x) => x.id)).toEqual(['w2']);
+      expect(Object.keys((await r.load()).stats)).toEqual(['c:w2']);
+    });
+    it('importStats：真實規則下重複匯入同一份不會重複累加', async () => {
+      const r = repo(me());
+      expect(await r.importStats('B1', { 'hiraあ': { right: 3, wrong: 1 } }, 5)).toBe('applied');
+      expect(await r.importStats('B1', { 'hiraあ': { right: 3, wrong: 1 } }, 5)).toBe('already-applied');
+      const d = await r.load();
+      expect(d.stats).toEqual({ hiraあ: { right: 3, wrong: 1 } });
+      expect(d.best).toBe(5);
+    });
+    it('規則擋下不合法的單詞（直接寫入）', async () => {
+      await assertFails(repo(me()).saveWord({ id: 'bad', kana: 'あ'.repeat(31), kanji: null, zh: 'x', script: 'hira' }, true));
+      await assertFails(repo(me()).saveWord({ id: 'bad2', kana: 'あ', kanji: null, zh: '', script: 'hira' }, true));
+    });
     it('別人的 uid 完全讀不到', async () => {
       await repo(me()).recordAnswer('a', true);
       await expect(repo(other()).load()).rejects.toThrow();

@@ -1,4 +1,4 @@
-import type { Settings, StatsMap } from '../core/types';
+import type { CustomWord, Settings, StatsMap } from '../core/types';
 
 export interface UserData {
   settings: Settings;
@@ -23,4 +23,16 @@ export interface Repository {
   /** 回報目前最高連續；實作端負責「只增不減」 */
   reportBest(n: number): Promise<void>;
   clearStats(): Promise<void>;
+
+  /** 能不能存自訂單詞（未登入的本機資料層不行） */
+  readonly supportsWords: boolean;
+  listWords(): Promise<CustomWord[]>;
+  /** id 由呼叫端產生；isNew 時才寫建立時間 */
+  saveWord(word: CustomWord, isNew: boolean): Promise<void>;
+  /** 刪除單詞，連同它的練習統計 */
+  deleteWord(id: string): Promise<void>;
+  /**
+   * 匯入備份的統計（累加）。同一個 backupId 只會生效一次，重複匯入回傳 already-applied。
+   */
+  importStats(backupId: string, stats: StatsMap, best: number): Promise<'applied' | 'already-applied'>;
 }

@@ -6,6 +6,7 @@ import type { FirebaseRepository } from '../data/firebaseRepository';
 import type { LocalRepository } from '../data/localRepository';
 import type { Repository, UserData } from '../data/repository';
 import type { Quiz } from './quiz';
+import type { WordsStore } from './words';
 
 export type RemoteRepository = Repository & Pick<FirebaseRepository, 'isMerged' | 'applyMerge'>;
 
@@ -38,6 +39,8 @@ export class Session {
       local: LocalRepository;
       createRemote: (uid: string) => RemoteRepository;
       quiz: Quiz;
+      /** 自訂單詞管理（沒有的話略過，單元測試用） */
+      words?: WordsStore;
     },
   ) {
     this.state = { available: !!deps.auth, user: null, loading: false, merging: false, error: '' };
@@ -86,6 +89,7 @@ export class Session {
     if (!user) {
       this.remote = null;
       quiz.attach(local, await local.load());
+      void this.deps.words?.attach(local);
       this.set({ user: null, loading: false, merging: false });
       return;
     }
@@ -133,6 +137,7 @@ export class Session {
     }
     this.remote = remote;
     quiz.attach(remote, display);
+    void this.deps.words?.attach(remote);
     this.set({ loading: false });
     if (upload) void upload();
   }
@@ -141,6 +146,7 @@ export class Session {
   async refresh(): Promise<void> {
     const remote = this.remote;
     if (!remote || this.state.merging) return;
+    void this.deps.words?.refresh();
     const gen = this.gen;
     const before = this.deps.quiz.answered;
     try {

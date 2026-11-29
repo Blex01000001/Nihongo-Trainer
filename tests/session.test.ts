@@ -4,9 +4,10 @@ import { FirebaseRepository } from '../src/data/firebaseRepository';
 import { LocalRepository } from '../src/data/localRepository';
 import { Quiz } from '../src/state/quiz';
 import { Session } from '../src/state/session';
+import { WordsStore } from '../src/state/words';
 import { FakeFirestore } from './fakeFirestore';
 import { MemoryStorage } from './fakes';
-import { bank } from './helpers';
+import { bank, index, words as builtinWords } from './helpers';
 
 const U1: AuthUser = { uid: 'u1', name: 'Tester', photoURL: null };
 const tick = async () => { for (let i = 0; i < 20; i++) await new Promise((r) => setTimeout(r, 0)); };
@@ -202,5 +203,34 @@ describe('登出、競態、重新載入', () => {
     const seq = quiz.view().seq;
     await session.refresh();
     expect(quiz.view().seq).toBe(seq);
+  });
+});
+
+describe('登入與自訂單詞', () => {
+  it('登入後載入雲端的自訂單詞並進題庫；登出後清空', async () => {
+    const storage = new MemoryStorage();
+    const fs = new FakeFirestore();
+    fs.docs.set('users/u1/words/w1', { kana: 'さる', kanji: '猿', zh: '猴', script: 'hira' });
+    const local = new LocalRepository(storage);
+    const quiz = new Quiz({ repo: local, bank, data: await local.load(), rng: () => 0 });
+    const store = new WordsStore({ index, builtin: builtinWords, quiz });
+    await store.attach(local);
+    const auth = new FakeAuth();
+    const session = new Session({ auth, local, quiz, words: store, createRemote: (uid) => new FirebaseRepository({} as never, uid, 'd', fs.api()) });
+    session.start(); await tick();
+    expect(store.getState().supported).toBe(false);
+    const base = quiz.view().poolCount;
+    auth.emit(U1); await tick();
+    expect(store.getState().supported).toBe(true);
+    expect(store.getState().words.map((w) => w.kana)).toEqual(['さる']);
+    // 新增一個，寫到雲端該使用者底下
+    expect(store.add({ kana: 'かめ', kanji: '亀', zh: '烏龜' }).ok).toBe(true);
+    await tick();
+    expect(fs.docs.get([...fs.docs.keys()].find((k) => k.startsWith('users/u1/words/') && k !== 'users/u1/words/w1')!)).toMatchObject({ kana: 'かめ' });
+    auth.emit(null); await tick();
+    expect(store.getState().words).toEqual([]);
+    expect(store.getState().supported).toBe(false);
+    expect(quiz.view().poolCount).toBe(base);
+    void session;
   });
 });
