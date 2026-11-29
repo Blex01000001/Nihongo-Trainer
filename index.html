@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>假名練習</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+</head>
+<body>
+<main>
+  <div class="top"><h1>假名練習</h1>
+    <div class="top-right">
+      <span class="muted" id="poolInfo"></span>
+      <div class="auth" id="auth" hidden>
+        <button type="button" id="signInBtn">登入</button>
+        <span id="userBox" class="user" hidden>
+          <img id="avatar" class="avatar" alt="" width="24" height="24" referrerpolicy="no-referrer" hidden>
+          <span id="userName" class="user-name"></span>
+          <button type="button" id="signOutBtn">登出</button>
+        </span>
+      </div>
+    </div>
+  </div>
+  <p class="muted sync-msg" id="syncMsg" role="status" hidden></p>
+
+  <fieldset>
+    <legend>模式</legend>
+    <div class="chips" id="modes">
+      <label><input type="radio" name="mode" value="kana" checked><span>單個假名</span></label>
+      <label><input type="radio" name="mode" value="word"><span>單詞</span></label>
+    </div>
+  </fieldset>
+
+  <fieldset id="wordOpts">
+    <legend>單詞題目</legend>
+    <div class="chips">
+      <label><input type="radio" name="wshow" value="kana" checked><span>顯示假名</span></label>
+      <label><input type="radio" name="wshow" value="kanji"><span>顯示漢字</span></label>
+      <label><input type="checkbox" id="showZh" checked><span>中文提示</span></label>
+    </div>
+  </fieldset>
+
+  <fieldset id="scriptOpts">
+    <legend>文字</legend>
+    <div class="chips" id="scripts">
+      <label><input type="radio" name="script" value="hira"><span>平假名</span></label>
+      <label><input type="radio" name="script" value="kata"><span>片假名</span></label>
+      <label><input type="radio" name="script" value="both" checked><span>混合</span></label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>範圍</legend>
+    <div class="chips" id="groups">
+      <label><input type="checkbox" value="basic" checked><span>清音</span></label>
+      <label><input type="checkbox" value="dakuten"><span>濁音・半濁音</span></label>
+      <label><input type="checkbox" value="yoon"><span>拗音</span></label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>答對後停頓</legend>
+    <div class="chips" id="pauses">
+      <label><input type="radio" name="pause" value="0"><span>不停頓</span></label>
+      <label><input type="radio" name="pause" value="300"><span>0.3 秒</span></label>
+      <label><input type="radio" name="pause" value="650"><span>0.65 秒</span></label>
+      <label><input type="radio" name="pause" value="1000"><span>1 秒</span></label>
+      <label><input type="radio" name="pause" value="1500"><span>1.5 秒</span></label>
+      <label><input type="radio" name="pause" value="2500"><span>2.5 秒</span></label>
+      <label><input type="radio" name="pause" value="-1"><span>按任意鍵</span></label>
+    </div>
+  </fieldset>
+
+  <section class="card" id="card" aria-live="polite">
+    <div class="tag" id="tag"></div>
+    <div class="kana" id="kana" lang="ja"></div>
+    <div class="meaning" id="meaning"></div>
+    <div class="answer" id="answer"></div>
+  </section>
+
+  <form id="form" autocomplete="off">
+    <input type="text" id="input" inputmode="latin" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="輸入羅馬拼音，打對自動下一題" aria-label="羅馬拼音">
+    <button class="primary" type="submit" id="submitBtn">確認</button>
+    <button type="button" id="skipBtn">不會</button>
+  </form>
+
+  <div class="stats">
+    <div class="stat"><b id="sStreak">0</b><span>連續答對</span></div>
+    <div class="stat"><b id="sBest">0</b><span>最高連續</span></div>
+    <div class="stat"><b id="sAcc">-</b><span>本次正確率</span></div>
+    <div class="stat"><b id="sCount">0</b><span>本次題數</span></div>
+  </div>
+
+  <section>
+    <div class="row2">
+      <h2 style="font-size:1rem;margin:0">常錯的字</h2>
+      <button class="link" id="resetBtn" type="button">清除紀錄</button>
+    </div>
+    <p class="muted" id="weakEmpty" style="margin:8px 0 0">答錯的字會出現在這裡，也會更常出現在題目中。</p>
+    <div class="weak" id="weak"></div>
+  </section>
+
+  <section id="myWords" hidden>
+    <div class="row2">
+      <h2 class="sec-title">我的單詞</h2>
+      <span class="muted" id="myWordsCount"></span>
+    </div>
+    <p class="muted" id="myWordsHint" style="margin:8px 0 0">登入後可新增自己的單詞，會同步到所有裝置，並和內建單詞一起出題。</p>
+    <form id="wordForm" class="word-form" autocomplete="off" data-no-quiz-keys hidden>
+      <div class="wf-fields">
+        <label><span class="muted">假名</span><input type="text" id="wKana" lang="ja" maxlength="40" placeholder="例如 ねこ" autocapitalize="none" autocorrect="off" spellcheck="false"></label>
+        <label><span class="muted">漢字（選填）</span><input type="text" id="wKanji" lang="ja" maxlength="40" placeholder="例如 猫" autocapitalize="none" autocorrect="off" spellcheck="false"></label>
+        <label><span class="muted">中文</span><input type="text" id="wZh" lang="zh-Hant" maxlength="70" placeholder="例如 貓" autocapitalize="none" autocorrect="off" spellcheck="false"></label>
+      </div>
+      <ul class="word-msg" id="wordMsg" role="alert" hidden></ul>
+      <div class="wf-actions">
+        <button class="primary" type="submit" id="wordSubmit">新增</button>
+        <button type="button" id="wordCancel" hidden>取消編輯</button>
+      </div>
+    </form>
+    <ul class="word-list" id="wordList" data-no-quiz-keys></ul>
+  </section>
+
+  <section id="backup">
+    <h2 class="sec-title">備份</h2>
+    <p class="muted" style="margin:8px 0 0">匯出自訂單詞與練習統計。匯入時統計會累加，單詞依內容去重。</p>
+    <div class="backup-actions">
+      <button type="button" id="exportBtn">匯出 JSON</button>
+      <button type="button" id="importBtn">匯入 JSON</button>
+      <input type="file" id="importFile" accept="application/json,.json" hidden>
+    </div>
+    <div class="import-preview" id="importPreview" data-no-quiz-keys hidden></div>
+    <p class="muted backup-msg" id="backupMsg" role="status" hidden></p>
+  </section>
+</main>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>

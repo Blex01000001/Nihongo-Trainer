@@ -1,0 +1,652 @@
+{
+  "groups": {
+    "basic": [
+      {
+        "hira": "あ",
+        "romaji": [
+          "a"
+        ]
+      },
+      {
+        "hira": "い",
+        "romaji": [
+          "i"
+        ]
+      },
+      {
+        "hira": "う",
+        "romaji": [
+          "u"
+        ]
+      },
+      {
+        "hira": "え",
+        "romaji": [
+          "e"
+        ]
+      },
+      {
+        "hira": "お",
+        "romaji": [
+          "o"
+        ]
+      },
+      {
+        "hira": "か",
+        "romaji": [
+          "ka"
+        ]
+      },
+      {
+        "hira": "き",
+        "romaji": [
+          "ki"
+        ]
+      },
+      {
+        "hira": "く",
+        "romaji": [
+          "ku"
+        ]
+      },
+      {
+        "hira": "け",
+        "romaji": [
+          "ke"
+        ]
+      },
+      {
+        "hira": "こ",
+        "romaji": [
+          "ko"
+        ]
+      },
+      {
+        "hira": "さ",
+        "romaji": [
+          "sa"
+        ]
+      },
+      {
+        "hira": "し",
+        "romaji": [
+          "shi",
+          "si"
+        ]
+      },
+      {
+        "hira": "す",
+        "romaji": [
+          "su"
+        ]
+      },
+      {
+        "hira": "せ",
+        "romaji": [
+          "se"
+        ]
+      },
+      {
+        "hira": "そ",
+        "romaji": [
+          "so"
+        ]
+      },
+      {
+        "hira": "た",
+        "romaji": [
+          "ta"
+        ]
+      },
+      {
+        "hira": "ち",
+        "romaji": [
+          "chi",
+          "ti"
+        ]
+      },
+      {
+        "hira": "つ",
+        "romaji": [
+          "tsu",
+          "tu"
+        ]
+      },
+      {
+        "hira": "て",
+        "romaji": [
+          "te"
+        ]
+      },
+      {
+        "hira": "と",
+        "romaji": [
+          "to"
+        ]
+      },
+      {
+        "hira": "な",
+        "romaji": [
+          "na"
+        ]
+      },
+      {
+        "hira": "に",
+        "romaji": [
+          "ni"
+        ]
+      },
+      {
+        "hira": "ぬ",
+        "romaji": [
+          "nu"
+        ]
+      },
+      {
+        "hira": "ね",
+        "romaji": [
+          "ne"
+        ]
+      },
+      {
+        "hira": "の",
+        "romaji": [
+          "no"
+        ]
+      },
+      {
+        "hira": "は",
+        "romaji": [
+          "ha"
+        ]
+      },
+      {
+        "hira": "ひ",
+        "romaji": [
+          "hi"
+        ]
+      },
+      {
+        "hira": "ふ",
+        "romaji": [
+          "fu",
+          "hu"
+        ]
+      },
+      {
+        "hira": "へ",
+        "romaji": [
+          "he"
+        ]
+      },
+      {
+        "hira": "ほ",
+        "romaji": [
+          "ho"
+        ]
+      },
+      {
+        "hira": "ま",
+        "romaji": [
+          "ma"
+        ]
+      },
+      {
+        "hira": "み",
+        "romaji": [
+          "mi"
+        ]
+      },
+      {
+        "hira": "む",
+        "romaji": [
+          "mu"
+        ]
+      },
+      {
+        "hira": "め",
+        "romaji": [
+          "me"
+        ]
+      },
+      {
+        "hira": "も",
+        "romaji": [
+          "mo"
+        ]
+      },
+      {
+        "hira": "や",
+        "romaji": [
+          "ya"
+        ]
+      },
+      {
+        "hira": "ゆ",
+        "romaji": [
+          "yu"
+        ]
+      },
+      {
+        "hira": "よ",
+        "romaji": [
+          "yo"
+        ]
+      },
+      {
+        "hira": "ら",
+        "romaji": [
+          "ra"
+        ]
+      },
+      {
+        "hira": "り",
+        "romaji": [
+          "ri"
+        ]
+      },
+      {
+        "hira": "る",
+        "romaji": [
+          "ru"
+        ]
+      },
+      {
+        "hira": "れ",
+        "romaji": [
+          "re"
+        ]
+      },
+      {
+        "hira": "ろ",
+        "romaji": [
+          "ro"
+        ]
+      },
+      {
+        "hira": "わ",
+        "romaji": [
+          "wa"
+        ]
+      },
+      {
+        "hira": "を",
+        "romaji": [
+          "wo",
+          "o"
+        ]
+      },
+      {
+        "hira": "ん",
+        "romaji": [
+          "n",
+          "nn"
+        ]
+      }
+    ],
+    "dakuten": [
+      {
+        "hira": "が",
+        "romaji": [
+          "ga"
+        ]
+      },
+      {
+        "hira": "ぎ",
+        "romaji": [
+          "gi"
+        ]
+      },
+      {
+        "hira": "ぐ",
+        "romaji": [
+          "gu"
+        ]
+      },
+      {
+        "hira": "げ",
+        "romaji": [
+          "ge"
+        ]
+      },
+      {
+        "hira": "ご",
+        "romaji": [
+          "go"
+        ]
+      },
+      {
+        "hira": "ざ",
+        "romaji": [
+          "za"
+        ]
+      },
+      {
+        "hira": "じ",
+        "romaji": [
+          "ji",
+          "zi"
+        ]
+      },
+      {
+        "hira": "ず",
+        "romaji": [
+          "zu"
+        ]
+      },
+      {
+        "hira": "ぜ",
+        "romaji": [
+          "ze"
+        ]
+      },
+      {
+        "hira": "ぞ",
+        "romaji": [
+          "zo"
+        ]
+      },
+      {
+        "hira": "だ",
+        "romaji": [
+          "da"
+        ]
+      },
+      {
+        "hira": "ぢ",
+        "romaji": [
+          "ji",
+          "di"
+        ]
+      },
+      {
+        "hira": "づ",
+        "romaji": [
+          "zu",
+          "du"
+        ]
+      },
+      {
+        "hira": "で",
+        "romaji": [
+          "de"
+        ]
+      },
+      {
+        "hira": "ど",
+        "romaji": [
+          "do"
+        ]
+      },
+      {
+        "hira": "ば",
+        "romaji": [
+          "ba"
+        ]
+      },
+      {
+        "hira": "び",
+        "romaji": [
+          "bi"
+        ]
+      },
+      {
+        "hira": "ぶ",
+        "romaji": [
+          "bu"
+        ]
+      },
+      {
+        "hira": "べ",
+        "romaji": [
+          "be"
+        ]
+      },
+      {
+        "hira": "ぼ",
+        "romaji": [
+          "bo"
+        ]
+      },
+      {
+        "hira": "ぱ",
+        "romaji": [
+          "pa"
+        ]
+      },
+      {
+        "hira": "ぴ",
+        "romaji": [
+          "pi"
+        ]
+      },
+      {
+        "hira": "ぷ",
+        "romaji": [
+          "pu"
+        ]
+      },
+      {
+        "hira": "ぺ",
+        "romaji": [
+          "pe"
+        ]
+      },
+      {
+        "hira": "ぽ",
+        "romaji": [
+          "po"
+        ]
+      }
+    ],
+    "yoon": [
+      {
+        "hira": "きゃ",
+        "romaji": [
+          "kya"
+        ]
+      },
+      {
+        "hira": "きゅ",
+        "romaji": [
+          "kyu"
+        ]
+      },
+      {
+        "hira": "きょ",
+        "romaji": [
+          "kyo"
+        ]
+      },
+      {
+        "hira": "しゃ",
+        "romaji": [
+          "sha",
+          "sya"
+        ]
+      },
+      {
+        "hira": "しゅ",
+        "romaji": [
+          "shu",
+          "syu"
+        ]
+      },
+      {
+        "hira": "しょ",
+        "romaji": [
+          "sho",
+          "syo"
+        ]
+      },
+      {
+        "hira": "ちゃ",
+        "romaji": [
+          "cha",
+          "tya"
+        ]
+      },
+      {
+        "hira": "ちゅ",
+        "romaji": [
+          "chu",
+          "tyu"
+        ]
+      },
+      {
+        "hira": "ちょ",
+        "romaji": [
+          "cho",
+          "tyo"
+        ]
+      },
+      {
+        "hira": "にゃ",
+        "romaji": [
+          "nya"
+        ]
+      },
+      {
+        "hira": "にゅ",
+        "romaji": [
+          "nyu"
+        ]
+      },
+      {
+        "hira": "にょ",
+        "romaji": [
+          "nyo"
+        ]
+      },
+      {
+        "hira": "ひゃ",
+        "romaji": [
+          "hya"
+        ]
+      },
+      {
+        "hira": "ひゅ",
+        "romaji": [
+          "hyu"
+        ]
+      },
+      {
+        "hira": "ひょ",
+        "romaji": [
+          "hyo"
+        ]
+      },
+      {
+        "hira": "みゃ",
+        "romaji": [
+          "mya"
+        ]
+      },
+      {
+        "hira": "みゅ",
+        "romaji": [
+          "myu"
+        ]
+      },
+      {
+        "hira": "みょ",
+        "romaji": [
+          "myo"
+        ]
+      },
+      {
+        "hira": "りゃ",
+        "romaji": [
+          "rya"
+        ]
+      },
+      {
+        "hira": "りゅ",
+        "romaji": [
+          "ryu"
+        ]
+      },
+      {
+        "hira": "りょ",
+        "romaji": [
+          "ryo"
+        ]
+      },
+      {
+        "hira": "ぎゃ",
+        "romaji": [
+          "gya"
+        ]
+      },
+      {
+        "hira": "ぎゅ",
+        "romaji": [
+          "gyu"
+        ]
+      },
+      {
+        "hira": "ぎょ",
+        "romaji": [
+          "gyo"
+        ]
+      },
+      {
+        "hira": "じゃ",
+        "romaji": [
+          "ja",
+          "zya"
+        ]
+      },
+      {
+        "hira": "じゅ",
+        "romaji": [
+          "ju",
+          "zyu"
+        ]
+      },
+      {
+        "hira": "じょ",
+        "romaji": [
+          "jo",
+          "zyo"
+        ]
+      },
+      {
+        "hira": "びゃ",
+        "romaji": [
+          "bya"
+        ]
+      },
+      {
+        "hira": "びゅ",
+        "romaji": [
+          "byu"
+        ]
+      },
+      {
+        "hira": "びょ",
+        "romaji": [
+          "byo"
+        ]
+      },
+      {
+        "hira": "ぴゃ",
+        "romaji": [
+          "pya"
+        ]
+      },
+      {
+        "hira": "ぴゅ",
+        "romaji": [
+          "pyu"
+        ]
+      },
+      {
+        "hira": "ぴょ",
+        "romaji": [
+          "pyo"
+        ]
+      }
+    ]
+  }
+}
