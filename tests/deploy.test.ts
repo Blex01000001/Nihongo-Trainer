@@ -87,3 +87,9 @@ describe('瀏覽器分頁圖示', () => {
     expect(svg).not.toMatch(/<text|font-family/);
   });
 });
+
+describe('瀏覽器分頁標題', () => {
+  it('<title> 是 Nihongo Trainer', () => {
+    expect(read('index.html')).toMatch(/<title>Nihongo Trainer<\/title>/);
+  });
+});
