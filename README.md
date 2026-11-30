@@ -41,7 +41,7 @@ Export your custom words and stats to a JSON file, and import them back later or
 
 ## Tech stack
 
-TypeScript and Vite with no UI framework, Firebase Authentication (Google) and Firestore, Vitest for tests, and GitHub Actions for deployment to GitHub Pages. Fonts come from Google Fonts and everything else is bundled with the app. The one other external dependency is Google sign-in itself, which loads Google's own scripts.
+TypeScript and Vite with no UI framework, Firebase Authentication (Google) and Firestore, Vitest for tests, and GitHub Actions for deployment to GitHub Pages. Fonts come from Google Fonts and everything else is bundled with the app. The one other external dependency is Google sign-in itself, which loads Google's own scripts. The app icon uses the character あ from Noto Sans JP (SIL Open Font License 1.1), converted to an SVG path.
 
 ## Project layout
 
