@@ -23,12 +23,16 @@ h1{font-size:1.25rem;margin:0;font-weight:700;letter-spacing:.02em}
 .top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
 .muted{color:var(--muted)}
 fieldset{border:0;padding:0;margin:0;min-width:0}
-legend{padding:0;font-size:.8rem;color:var(--muted);letter-spacing:.06em;margin-bottom:6px}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
+/* 篩選列：標籤＋分段按鈕，群組以直線分隔（版面參考篩選列樣式，色彩沿用變數） */
+.filters{background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.filters-in{display:flex;flex-wrap:wrap;margin-left:-1px}
+.filters fieldset{display:flex;align-items:center;gap:10px;padding:10px 14px;border-left:1px solid var(--line);min-width:0}
+legend{float:left;padding:0;font-size:.8rem;color:var(--muted);letter-spacing:.06em;white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:2px;padding:2px;background:var(--bg);border:1px solid var(--line);border-radius:8px}
 .chips label{cursor:pointer}
 .chips input{position:absolute;opacity:0;pointer-events:none}
-.chips span{display:inline-block;padding:6px 12px;border:1px solid var(--line);border-radius:6px;background:var(--surface)}
-.chips input:checked+span{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.chips span{display:inline-block;padding:4px 12px;border-radius:6px;white-space:nowrap}
+.chips input:checked+span{background:var(--accent);color:var(--accent-fg)}
 .chips input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:28px 16px;text-align:center;
   display:flex;flex-direction:column;align-items:center;gap:6px;min-height:230px;justify-content:center}
