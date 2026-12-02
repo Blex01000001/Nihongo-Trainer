@@ -28,53 +28,55 @@
   </div>
   <p class="muted sync-msg" id="syncMsg" role="status" hidden></p>
 
-  <fieldset>
-    <legend>模式</legend>
-    <div class="chips" id="modes">
-      <label><input type="radio" name="mode" value="kana" checked><span>單個假名</span></label>
-      <label><input type="radio" name="mode" value="word"><span>單詞</span></label>
-    </div>
-  </fieldset>
+  <div class="filters"><div class="filters-in">
+    <fieldset>
+      <legend>模式</legend>
+      <div class="chips" id="modes">
+        <label><input type="radio" name="mode" value="kana" checked><span>單個假名</span></label>
+        <label><input type="radio" name="mode" value="word"><span>單詞</span></label>
+      </div>
+    </fieldset>
 
-  <fieldset id="wordOpts">
-    <legend>單詞題目</legend>
-    <div class="chips">
-      <label><input type="radio" name="wshow" value="kana" checked><span>顯示假名</span></label>
-      <label><input type="radio" name="wshow" value="kanji"><span>顯示漢字</span></label>
-      <label><input type="checkbox" id="showZh" checked><span>中文提示</span></label>
-    </div>
-  </fieldset>
+    <fieldset id="wordOpts">
+      <legend>單詞題目</legend>
+      <div class="chips">
+        <label><input type="radio" name="wshow" value="kana" checked><span>顯示假名</span></label>
+        <label><input type="radio" name="wshow" value="kanji"><span>顯示漢字</span></label>
+        <label><input type="checkbox" id="showZh" checked><span>中文提示</span></label>
+      </div>
+    </fieldset>
 
-  <fieldset id="scriptOpts">
-    <legend>文字</legend>
-    <div class="chips" id="scripts">
-      <label><input type="radio" name="script" value="hira"><span>平假名</span></label>
-      <label><input type="radio" name="script" value="kata"><span>片假名</span></label>
-      <label><input type="radio" name="script" value="both" checked><span>混合</span></label>
-    </div>
-  </fieldset>
+    <fieldset id="scriptOpts">
+      <legend>文字</legend>
+      <div class="chips" id="scripts">
+        <label><input type="radio" name="script" value="hira"><span>平假名</span></label>
+        <label><input type="radio" name="script" value="kata"><span>片假名</span></label>
+        <label><input type="radio" name="script" value="both" checked><span>混合</span></label>
+      </div>
+    </fieldset>
 
-  <fieldset>
-    <legend>範圍</legend>
-    <div class="chips" id="groups">
-      <label><input type="checkbox" value="basic" checked><span>清音</span></label>
-      <label><input type="checkbox" value="dakuten"><span>濁音・半濁音</span></label>
-      <label><input type="checkbox" value="yoon"><span>拗音</span></label>
-    </div>
-  </fieldset>
+    <fieldset>
+      <legend>範圍</legend>
+      <div class="chips" id="groups">
+        <label><input type="checkbox" value="basic" checked><span>清音</span></label>
+        <label><input type="checkbox" value="dakuten"><span>濁音・半濁音</span></label>
+        <label><input type="checkbox" value="yoon"><span>拗音</span></label>
+      </div>
+    </fieldset>
 
-  <fieldset>
-    <legend>答對後停頓</legend>
-    <div class="chips" id="pauses">
-      <label><input type="radio" name="pause" value="0"><span>不停頓</span></label>
-      <label><input type="radio" name="pause" value="300"><span>0.3 秒</span></label>
-      <label><input type="radio" name="pause" value="650"><span>0.65 秒</span></label>
-      <label><input type="radio" name="pause" value="1000"><span>1 秒</span></label>
-      <label><input type="radio" name="pause" value="1500"><span>1.5 秒</span></label>
-      <label><input type="radio" name="pause" value="2500"><span>2.5 秒</span></label>
-      <label><input type="radio" name="pause" value="-1"><span>按任意鍵</span></label>
-    </div>
-  </fieldset>
+    <fieldset>
+      <legend>答對後停頓</legend>
+      <div class="chips" id="pauses">
+        <label><input type="radio" name="pause" value="0"><span>不停頓</span></label>
+        <label><input type="radio" name="pause" value="300"><span>0.3 秒</span></label>
+        <label><input type="radio" name="pause" value="650"><span>0.65 秒</span></label>
+        <label><input type="radio" name="pause" value="1000"><span>1 秒</span></label>
+        <label><input type="radio" name="pause" value="1500"><span>1.5 秒</span></label>
+        <label><input type="radio" name="pause" value="2500"><span>2.5 秒</span></label>
+        <label><input type="radio" name="pause" value="-1"><span>按任意鍵</span></label>
+      </div>
+    </fieldset>
+  </div></div>
 
   <section class="card" id="card" aria-live="polite">
     <div class="tag" id="tag"></div>
